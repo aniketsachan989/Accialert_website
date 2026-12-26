@@ -1,16 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { initializeApp, getApps } from "firebase/app";
 import {
-  getAuth,
   signInWithEmailAndPassword,
   onAuthStateChanged,
   signOut,
   User,
 } from "firebase/auth";
 import {
-  getFirestore,
   collection,
   onSnapshot,
   doc,
@@ -20,17 +17,9 @@ import {
   query,
   orderBy,
   limit,
+  serverTimestamp,
 } from "firebase/firestore";
-
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "accialertapp-9f6c9.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "accialertapp-9f6c9",
-};
-
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-const auth = getAuth(app);
-const db = getFirestore(app);
+import { auth, db } from "@/lib/firebase";
 
 interface Responder {
   id: string;
@@ -42,6 +31,7 @@ interface Responder {
   isOnline: boolean;
   totalAccepted: number;
   totalCompleted: number;
+  totalUnitsDispatched?: number;
   totalActiveMinutes: number;
   averageRating: number;
   reviewCount: number;
@@ -100,6 +90,7 @@ export default function AdminRespondersPage() {
           isOnline: Boolean(d.data().isOnline),
           totalAccepted: d.data().totalAccepted || 0,
           totalCompleted: d.data().totalCompleted || 0,
+          totalUnitsDispatched: d.data().totalUnitsDispatched || 0,
           totalActiveMinutes: d.data().totalActiveMinutes || 0,
           averageRating: d.data().averageRating || 5.0,
           reviewCount: d.data().reviewCount || 0,
@@ -160,7 +151,7 @@ export default function AdminRespondersPage() {
     if (!approvingReq) return;
     setActionMsg("Creating responder account...");
     try {
-      const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+      const apiKey = auth.app.options.apiKey;
       const res = await fetch(
         `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${apiKey}`,
         {
@@ -183,16 +174,46 @@ export default function AdminRespondersPage() {
         orgType: approvingReq.orgType,
         email: approvingReq.email,
         phone: approvingReq.phone,
+        address: approvingReq.address || "",
         latitude: parseFloat(lat) || 26.4499,
         longitude: parseFloat(lon) || 80.3319,
         serviceRadiusKm: 15,
         isOnline: false,
+        isAvailable24x7: true,
+        silentAlertsOnly: approvingReq.orgType === "BLOOD_BANK",
         totalAccepted: 0,
         totalCompleted: 0,
+        totalUnitsDispatched: 0,
         totalActiveMinutes: 0,
         averageRating: 5.0,
         reviewCount: 0,
       });
+
+      if (approvingReq.orgType === "BLOOD_BANK") {
+        const emptyInv = { "A+": 0, "A-": 0, "B+": 0, "B-": 0, "O+": 0, "O-": 0, "AB+": 0, "AB-": 0 };
+        const bankPayload = {
+          id: uid,
+          uid,
+          name: approvingReq.orgName,
+          licenseNo: approvingReq.licenseNumber,
+          email: approvingReq.email,
+          phone: approvingReq.phone,
+          address: approvingReq.address || "",
+          lat: parseFloat(lat) || 26.4499,
+          lng: parseFloat(lon) || 80.3319,
+          latitude: parseFloat(lat) || 26.4499,
+          longitude: parseFloat(lon) || 80.3319,
+          location: { latitude: parseFloat(lat) || 26.4499, longitude: parseFloat(lon) || 80.3319 },
+          bloodInventory: emptyInv,
+          reservedUnits: emptyInv,
+          isAvailable24x7: true,
+          status: "approved",
+          isVerified: true,
+          approvedAt: serverTimestamp(),
+        };
+        await setDoc(doc(db, "bloodBanks", uid), bankPayload, { merge: true });
+        await setDoc(doc(db, "blood_banks", uid), bankPayload, { merge: true });
+      }
 
       await updateDoc(doc(db, "responder_requests", approvingReq.id), {
         status: "APPROVED",

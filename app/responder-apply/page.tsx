@@ -1,17 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { initializeApp, getApps } from "firebase/app";
-import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
-
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "accialertapp-9f6c9.firebaseapp.com",
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "accialertapp-9f6c9",
-};
-
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-const db = getFirestore(app);
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 export default function ResponderApplyPage() {
   const [orgName, setOrgName] = useState("");
@@ -96,6 +87,7 @@ export default function ResponderApplyPage() {
                   <option value="HOSPITAL">Hospital</option>
                   <option value="AMBULANCE">Ambulance Service</option>
                   <option value="TRAUMA_CENTER">Trauma Center</option>
+                  <option value="BLOOD_BANK">Blood Bank (Hema-Link)</option>
                 </select>
               </div>
               <div>
