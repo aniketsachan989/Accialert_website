@@ -402,6 +402,12 @@ export default function SecretSystemConsolePage() {
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               <span>Refresh All</span>
             </button>
+            <Link
+              href="/sys-989/responders"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-950 bg-sky-400 hover:bg-sky-300 transition-colors"
+            >
+              <span>Responders & Companion →</span>
+            </Link>
             <button
               onClick={() => setIsAuthenticated(false)}
               className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-400 hover:text-white bg-red-950/40 hover:bg-red-950 border border-red-900/60 transition-colors"
