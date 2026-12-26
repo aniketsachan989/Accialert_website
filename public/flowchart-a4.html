@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AcciAlert - Sensor Working Flowchart (A4)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 15mm 12mm 15mm;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      justify-content: center;
+    }
+    .page {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4mm 0;
+    }
+
+    /* Header */
+    .header {
+      border-bottom: 3px solid #dc2626;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .title-group h1 {
+      font-size: 24pt;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #0f172a;
+    }
+    .title-group h1 span {
+      color: #dc2626;
+    }
+    .title-group p {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+    }
+    .badge {
+      background: #fef2f2;
+      border: 1.5px solid #dc2626;
+      color: #991b1b;
+      font-size: 8.5pt;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    /* Flowchart Container */
+    .flowchart {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex-grow: 1;
+      justify-content: space-around;
+    }
+
+    /* Box Card */
+    .card {
+      width: 100%;
+      border-radius: 10px;
+      padding: 12px 18px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .card-left {
+      flex: 1;
+    }
+    .step-label {
+      font-size: 8pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    .card-title {
+      font-size: 12pt;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .card-desc {
+      font-size: 9pt;
+      color: #334155;
+      line-height: 1.4;
+    }
+    .sensor-badge {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 9pt;
+      font-weight: 800;
+      text-align: right;
+      min-width: 170px;
+      border: 1px solid #334155;
+    }
+    .sensor-label {
+      font-size: 7pt;
+      color: #38bdf8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Colors per card */
+    .c-driving { border-color: #38bdf8; background: #f0f9ff; }
+    .c-driving .sensor-badge { background: #0369a1; }
+    
+    .c-impact { border-color: #ef4444; background: #fef2f2; }
+    .c-impact .sensor-badge { background: #b91c1c; }
+
+    .c-ai { border-color: #f59e0b; background: #fffbeb; }
+    .c-ai .sensor-badge { background: #b45309; }
+
+    .c-alert { border-color: #ec4899; background: #fdf2f8; }
+    .c-alert .sensor-badge { background: #be185d; }
+
+    .c-gps { border-color: #10b981; background: #f0fdf4; }
+    .c-gps .sensor-badge { background: #047857; }
+
+    .c-dispatch { border-color: #8b5cf6; background: #f5f3ff; }
+    .c-dispatch .sensor-badge { background: #6d28d9; }
+
+    /* Arrows */
+    .arrow {
+      width: 2px;
+      height: 14px;
+      background: #94a3b8;
+      position: relative;
+    }
+    .arrow::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      left: -3px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #94a3b8;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1.5px solid #cbd5e1;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+      color: #64748b;
+      margin-top: 10px;
+    }
+    .footer strong { color: #0f172a; }
+
+    @media print {
+      body { background: transparent; }
+      .page { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <!-- Header -->
+    <div class="header">
+      <div class="title-group">
+        <h1>ACCI<span>ALERT</span> : SENSOR WORKING FLOW</h1>
+        <p>Step-by-Step Sensor &amp; Hardware Pipeline During an Emergency</p>
+      </div>
+      <div>
+        <span class="badge">PSIT TECH EXPO FINALIST</span>
+      </div>
+    </div>
+
+    <!-- Flowchart -->
+    <div class="flowchart">
+
+      <!-- STEP 1 -->
+      <div class="card c-driving">
+        <div class="card-left">
+          <div class="step-label">Step 1 • Gaadi Chalte Waqt</div>
+          <div class="card-title">Normal Driving &amp; Speed Monitoring</div>
+          <div class="card-desc">Continuous background check ki gaadi motion me hai (speed &gt; 20 km/h).</div>
+        </div>
+        <div class="sensor-badge">
+          <span class="sensor-label">Active Sensors</span>
+          GPS + Accelerometer
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <!-- STEP 2 -->
+      <div class="card c-impact">
+        <div class="card-left">
+          <div class="step-label">Step 2 • Accident / Collision Ke Time</div>
+          <div class="card-title">Severe Impact &amp; Rollover Detection</div>
+          <div class="card-desc">Sudden deceleration shockwave (&gt; 4.5G) aur gaadi palti (tilt angle) detect hota hai.</div>
+        </div>
+        <div class="sensor-badge">
+          <span class="sensor-label">Active Sensors</span>
+          Accelerometer + Gyroscope
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <!-- STEP 3 -->
+      <div class="card c-ai">
+        <div class="card-left">
+          <div class="step-label">Step 3 • AI Verification</div>
+          <div class="card-title">False Alarm Filtering (On-Device AI)</div>
+          <div class="card-desc">Phone girne, speed breaker ya khadde (potholes) ko smartly reject karta hai.</div>
+        </div>
+        <div class="sensor-badge">
+          <span class="sensor-label">Active Engine</span>
+          TensorFlow Lite (AI)
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <!-- STEP 4 -->
+      <div class="card c-alert">
+        <div class="card-left">
+          <div class="step-label">Step 4 • Immediate Response (T + 0s)</div>
+          <div class="card-title">Lock Screen Override &amp; 100% Siren</div>
+          <div class="card-desc">Phone lock bypass karke Blood Group (B+) aur 20-second safety cancel timer display karta hai.</div>
+        </div>
+        <div class="sensor-badge">
+          <span class="sensor-label">Active Hardware</span>
+          Speaker + Screen Overlay
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <!-- STEP 5 -->
+      <div class="card c-gps">
+        <div class="card-left">
+          <div class="step-label">Step 5 • If Unresponsive (T + 20s)</div>
+          <div class="card-title">Live Crash Location Tagging</div>
+          <div class="card-desc">Accident spot ke precise GPS coordinates (Latitude / Longitude) lock karta hai.</div>
+        </div>
+        <div class="sensor-badge">
+          <span class="sensor-label">Active Sensor</span>
+          High-Precision GPS
+        </div>
+      </div>
+
+      <div class="arrow"></div>
+
+      <!-- STEP 6 -->
+      <div class="card c-dispatch">
+        <div class="card-left">
+          <div class="step-label">Step 6 • Dual Dispatch (Golden Hour Saved)</div>
+          <div class="card-title">Offline Family SMS + 15km Blood Bank Radar</div>
+          <div class="card-desc">Family ko offline SMS + nearby blood banks ko patient blood group reservation alert.</div>
+        </div>
+        <div class="sensor-badge">
+          <span class="sensor-label">Communication</span>
+          GSM SIM Modem + 4G Data
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div>Project: <strong>AcciAlert (v5.0 Pro)</strong> • By: <strong>Aniket Sachan &amp; Bhawna Jha</strong></div>
+      <div><strong>PSIT Kanpur • Tech Expo</strong></div>
+    </div>
+  </div>
+
+</body>
+</html>
