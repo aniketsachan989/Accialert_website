@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import {
   ShieldCheck,
   CheckCircle2,
@@ -61,9 +63,25 @@ import { playAlertSound } from "@/lib/utils";
 type AdminTab = "overview" | "blood-banks" | "accidents" | "users" | "reports" | "utilities";
 
 export default function SecretSystemConsolePage() {
+  const [adminEmail, setAdminEmail] = useState("");
   const [passcode, setPasscode] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [passcodeError, setPasscodeError] = useState("");
+
+  const ADMIN_EMAILS = ["admin.root989@accialert.com", "aniketsachan989@gmail.com"];
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (u) => {
+      if (u && ADMIN_EMAILS.includes((u.email || "").toLowerCase())) {
+        setIsAuthenticated(true);
+        fetchAllData();
+      } else {
+        setIsAuthenticated(false);
+      }
+    });
+    return () => unsub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [loading, setLoading] = useState(false);
@@ -94,16 +112,24 @@ export default function SecretSystemConsolePage() {
   // Raw Document Inspector Modal
   const [inspectDoc, setInspectDoc] = useState<any | null>(null);
 
-  const handleAdminAuth = (e: React.FormEvent) => {
+  const handleAdminAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    const validCodes = ["aniket989", "accialert@master", "aniket-master-2026", "989"];
-    if (validCodes.includes(passcode.trim())) {
+    setPasscodeError("");
+    try {
+      const cred = await signInWithEmailAndPassword(auth, adminEmail.trim(), passcode);
+      const signedInEmail = (cred.user.email || "").toLowerCase();
+      if (!ADMIN_EMAILS.includes(signedInEmail)) {
+        await signOut(auth);
+        setPasscodeError("Access Denied: Admin clearance required.");
+        playAlertSound("beep");
+        return;
+      }
       setIsAuthenticated(true);
       setPasscodeError("");
       fetchAllData();
       playAlertSound("success");
-    } else {
-      setPasscodeError("Access Denied: Invalid Master Clearance.");
+    } catch (err: any) {
+      setPasscodeError(err?.message || "Access Denied: Invalid Admin credentials.");
       playAlertSound("beep");
     }
   };
@@ -338,12 +364,26 @@ export default function SecretSystemConsolePage() {
             <form onSubmit={handleAdminAuth} className="space-y-4">
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
-                  Master Security Token
+                  Admin Email
+                </label>
+                <input
+                  type="email"
+                  required
+                  autoFocus
+                  placeholder="admin.root989@accialert.com"
+                  value={adminEmail}
+                  onChange={(e) => setAdminEmail(e.target.value)}
+                  className="w-full bg-[#080B12] border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500 font-mono"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+                  Password
                 </label>
                 <input
                   type="password"
                   required
-                  autoFocus
                   placeholder="••••••••••••"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
@@ -409,7 +449,10 @@ export default function SecretSystemConsolePage() {
               <span>Responders & Companion →</span>
             </Link>
             <button
-              onClick={() => setIsAuthenticated(false)}
+              onClick={async () => {
+                await signOut(auth);
+                setIsAuthenticated(false);
+              }}
               className="px-3.5 py-2 rounded-xl text-xs font-bold text-red-400 hover:text-white bg-red-950/40 hover:bg-red-950 border border-red-900/60 transition-colors"
             >
               Lock Console

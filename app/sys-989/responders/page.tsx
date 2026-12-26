@@ -68,6 +68,8 @@ interface ActivityLog {
   durationMinutes?: number;
 }
 
+const ADMIN_EMAILS = ["admin.root989@accialert.com", "aniketsachan989@gmail.com"];
+
 export default function AdminRespondersPage() {
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
@@ -99,7 +101,15 @@ export default function AdminRespondersPage() {
   const [actionMsg, setActionMsg] = useState("");
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (u) => setUser(u));
+    return onAuthStateChanged(auth, async (u) => {
+      if (u && !ADMIN_EMAILS.includes((u.email || "").toLowerCase())) {
+        await signOut(auth);
+        setAuthError("Access Denied: Authorized Admin account required.");
+        setUser(null);
+      } else {
+        setUser(u);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -165,7 +175,11 @@ export default function AdminRespondersPage() {
     e.preventDefault();
     setAuthError("");
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+      if (!ADMIN_EMAILS.includes((cred.user.email || "").toLowerCase())) {
+        await signOut(auth);
+        setAuthError("Access Denied: Authorized Admin account required.");
+      }
     } catch (err: any) {
       setAuthError(err?.message || "Login failed");
     }
@@ -478,7 +492,14 @@ export default function AdminRespondersPage() {
                       <p className="font-bold text-amber-400">★ {r.averageRating.toFixed(1)}</p>
                     </div>
                     <button
-                      onClick={() => updateDoc(doc(db, "responders", r.id), { isOnline: !r.isOnline })}
+                      onClick={async () => {
+                        const next = !r.isOnline;
+                        await updateDoc(doc(db, "responders", r.id), { isOnline: next });
+                        if (r.orgType === "BLOOD_BANK") {
+                          await setDoc(doc(db, "blood_banks", r.id), { isOnline: next, isAvailable24x7: next }, { merge: true });
+                          await setDoc(doc(db, "bloodBanks", r.id), { isOnline: next, isAvailable24x7: next }, { merge: true });
+                        }
+                      }}
                       className="rounded-xl bg-white/10 px-3 py-2 text-xs font-bold hover:bg-white/20"
                     >
                       {r.isOnline ? "Set Off-Duty" : "Set On-Duty"}
@@ -490,8 +511,14 @@ export default function AdminRespondersPage() {
                       Logs
                     </button>
                     <button
-                      onClick={() => {
-                        if (confirm(`Remove ${r.orgName}?`)) deleteDoc(doc(db, "responders", r.id));
+                      onClick={async () => {
+                        if (confirm(`Remove ${r.orgName}?`)) {
+                          await deleteDoc(doc(db, "responders", r.id));
+                          if (r.orgType === "BLOOD_BANK") {
+                            await deleteDoc(doc(db, "blood_banks", r.id)).catch(() => {});
+                            await deleteDoc(doc(db, "bloodBanks", r.id)).catch(() => {});
+                          }
+                        }
                       }}
                       className="rounded-xl bg-red-500/15 text-red-400 px-3 py-2 text-xs font-bold hover:bg-red-500/25"
                     >
