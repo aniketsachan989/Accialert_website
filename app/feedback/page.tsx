@@ -173,7 +173,7 @@ export default function FeedbackPage() {
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Shivam Shukla"
+                  placeholder="e.g. Aniket Sachan"
                   className="w-full rounded-xl border border-white/10 bg-slate-900/80 px-4 py-3 text-sm text-white outline-none focus:border-cyan-400"
                 />
               </div>
